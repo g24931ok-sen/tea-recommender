@@ -5,7 +5,7 @@ import gensim
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-st.title('🫖 紅茶ハイブリッドレコメンド')
+st.title('''🫖 あなたにぴったりのNINA's PARIS茶葉 ☕️''')
 
 # --- 1. TSVデータの読み込みと前処理 ---
 @st.cache_data
@@ -53,7 +53,7 @@ st.sidebar.header("⚙️ レコメンド設定")
 algo = st.sidebar.radio(
     "おすすめの計算方法を選択:",
     options=["tfidf", "item2vec"],
-    format_func=lambda x: "🌿 タグ・フレーバー類似度 (TF-IDF)" if x == "tfidf" else "🛒 過去の購買履歴パターン (item2vec)"
+    format_func=lambda x: "🌿 タグ・フレーバー類似度 " if x == "tfidf" else "🛒 過去の購買履歴パターン "
 )
 
 
@@ -71,7 +71,6 @@ if algo == "tfidf":
     sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)[1:6]
     
     results = df.iloc[[i[0] for i in sim_scores]][['title', 'genre', 'tag']].copy()
-    results['計算方式'] = "TF-IDF (タグ類似度)"
     results['類似度スコア'] = [round(i[1], 4) for i in sim_scores]
     st.dataframe(results.reset_index(drop=True))
 
@@ -86,7 +85,6 @@ elif algo == "item2vec":
             results.append({
                 "title": title, 
                 "tag": tag_str, 
-                "計算方式": "item2vec (購買履歴)", 
                 "類似度スコア": round(score, 4)
             })
         st.dataframe(pd.DataFrame(results))
@@ -114,7 +112,6 @@ if len(selected_teas) > 0:
         sim_scores = [i for i in sim_scores if i[0] not in selected_indices][:5]
         
         results = df.iloc[[i[0] for i in sim_scores]][['title', 'genre', 'tag']].copy()
-        results['計算方式'] = "TF-IDF (タグ類似度)"
         results['類似度スコア'] = [round(i[1], 4) for i in sim_scores]
         st.dataframe(results.reset_index(drop=True))
 
@@ -135,7 +132,6 @@ if len(selected_teas) > 0:
                         recommend_results.append({
                             "title": title, 
                             "tag": tag_str, 
-                            "計算方式": "item2vec (購買履歴)", 
                             "類似度スコア": round(score, 4)
                         })
                 st.dataframe(pd.DataFrame(recommend_results))
